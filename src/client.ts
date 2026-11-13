@@ -62,6 +62,12 @@ export interface Forma {
   getPage(path: string, options?: { locale?: string }): Promise<SitePage | null>;
   /** Every published built page (for a sitemap or navigation). */
   getPages(options?: { locale?: string }): Promise<SitePage[]>;
+  /**
+   * The blocks an editor put in a zone on one of your own pages, in order;
+   * [] when the zone is empty or unknown. Render with the same components
+   * as a built page.
+   */
+  getZone(key: string): Promise<PageBlock[]>;
 
   getCourses(options?: { locale?: string }): Promise<Course[]>;
 
@@ -198,6 +204,16 @@ export function createForma(config: FormaConfig): Forma {
       if (options.locale) query = query.or(`locale.eq.${options.locale},locale.is.null`);
       const { data } = await query;
       return (data ?? []).map(toPage);
+    },
+
+    async getZone(key) {
+      const { data } = await supabase
+        .from("page_zones")
+        .select("blocks")
+        .eq("site_id", siteId)
+        .eq("zone_key", key)
+        .maybeSingle();
+      return data ? toPage({ blocks: data.blocks }).blocks : [];
     },
 
     async getCourses(options = {}) {

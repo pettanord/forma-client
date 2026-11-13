@@ -47,6 +47,7 @@ if (manifestPath.endsWith(".json")) {
 const sections = Array.isArray(manifest) ? manifest : manifest?.sections;
 const manifestScope = Array.isArray(manifest) ? undefined : manifest?.scope;
 const blocks = Array.isArray(manifest) ? undefined : manifest?.blocks;
+const zones = Array.isArray(manifest) ? undefined : manifest?.zones;
 if (!Array.isArray(sections)) {
   console.error(
     "forma-sync-sections: the manifest must export an array of sections, or { scope, sections } (default export)."
@@ -90,13 +91,14 @@ if (!secret) {
 
 try {
   const scope = process.env.FORMA_SECTION_SCOPE || manifestScope || undefined;
-  const result = await syncSections({ formaApiUrl, siteId, secret, sections, scope, blocks });
+  const result = await syncSections({ formaApiUrl, siteId, secret, sections, scope, blocks, zones });
   console.log(
     `forma-sync-sections: synced ${result.synced} section(s)` +
       (scope ? ` [scope ${scope}]` : "") +
       (result.orphaned ? `, ${result.orphaned} orphaned` : "") +
       ` — ${result.sections.join(", ")}` +
-      (result.blocks ? `; ${result.blocks.length} block type(s)` : "")
+      (result.blocks ? `; ${result.blocks.length} block type(s)` : "") +
+      (result.zones ? `; ${result.zones.length} zone(s)` : "")
   );
 } catch (error) {
   console.error(`forma-sync-sections: ${error instanceof Error ? error.message : error}`);

@@ -201,6 +201,23 @@ return page.blocks.map((b) => {
 });
 ```
 
+**Zones** put blocks on your OWN pages too: declare where, and render it.
+
+```js
+zones: [
+  { key: "home-after-events", label: "Under the events", page: "Home",
+    previewPath: "/", blocks: ["text", "image-text"] },   // omit blocks = every kind
+],
+```
+
+```tsx
+const extra = await forma.getZone("home-after-events");   // [] until an editor adds something
+{extra.map((b) => { const Block = BLOCKS[b.type]; return Block ? <Block key={b.id} content={b.content} /> : null; })}
+```
+
+The sync never touches what editors put in a zone; a zone you stop
+declaring is flagged in Forma and keeps its blocks.
+
 Omitting `blocks` from the manifest leaves Forma's stored block types as
 they are; a kind you stop declaring is flagged in Forma, never deleted, and
 the pages that use it keep their content. Saving a page revalidates

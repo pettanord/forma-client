@@ -72,6 +72,26 @@ export interface BlockDefinition {
   fields: SectionField[];
 }
 
+/**
+ * A place on one of the site's OWN pages where editors may add blocks
+ * ("under the events on the home page"). Declared in the manifest's
+ * `zones`; render it with forma.getZone(key) + your block components.
+ */
+export interface ZoneDefinition {
+  /** lowercase-with-dashes. */
+  key: string;
+  /** Editor-facing name, e.g. "Under evenemangen". */
+  label: string;
+  description?: string;
+  /** Display name of the page it sits on ("Startsidan") — groups it in Forma. */
+  page?: string;
+  /** Site-relative path where it renders. */
+  previewPath?: string;
+  locale?: string;
+  /** Block kinds that fit here (keys from `blocks`); omit = every kind. */
+  blocks?: string[];
+}
+
 /** One block on a page: its kind, a stable id, and what the editor wrote. */
 export interface PageBlock {
   id: string;
