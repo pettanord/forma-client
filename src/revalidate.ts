@@ -23,7 +23,9 @@ export type RevalidateKind =
   | "product"
   // Shop → Homepage layout saved (the front page; the root layout
   // revalidation already covers it, an entry adds precision only).
-  | "homepage";
+  | "homepage"
+  // A page built from blocks; `key` is its address, revalidated as /{key}.
+  | "page";
 
 export interface RevalidateHandlerOptions {
   /** Must equal the site's revalidate_secret in Forma. */
@@ -55,9 +57,11 @@ export function createRevalidateHandler(options: RevalidateHandlerOptions) {
     }
 
     let kind: RevalidateKind | undefined;
+    let key: string | undefined;
     try {
-      const body = (await request.json()) as { kind?: RevalidateKind };
+      const body = (await request.json()) as { kind?: RevalidateKind; key?: string };
       kind = body.kind;
+      key = typeof body.key === "string" ? body.key : undefined;
     } catch {
       // A body-less ping still revalidates the root — being generous here
       // costs one cache rebuild; being strict costs a stale site.
@@ -71,6 +75,7 @@ export function createRevalidateHandler(options: RevalidateHandlerOptions) {
 
     const paths = new Set<string>(["/"]);
     for (const path of (kind && options.paths?.[kind]) ?? []) paths.add(path);
+    if (kind === "page" && key && /^[a-z0-9/-]+$/.test(key)) paths.add(`/${key}`);
     for (const path of paths) revalidate(path, "layout");
 
     return Response.json({ revalidated: [...paths] });

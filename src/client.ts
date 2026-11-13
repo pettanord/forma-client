@@ -14,6 +14,8 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type {
   CarouselSlide,
   Course,
+  PageBlock,
+  SitePage,
   Post,
   SectionContent,
   SiteTheme,
@@ -50,6 +52,17 @@ export interface Forma {
 
   getCarousel(key?: string): Promise<CarouselSlide[]>;
 
+  /**
+   * A published page an editor built from blocks, by its address
+   * ("om-oss/historia", leading/trailing slashes ignored). With `locale`,
+   * a page tagged with another language is not returned. Render
+   * `page.blocks` in order, each with the component for its `type`;
+   * skip a type you don't know.
+   */
+  getPage(path: string, options?: { locale?: string }): Promise<SitePage | null>;
+  /** Every published built page (for a sitemap or navigation). */
+  getPages(options?: { locale?: string }): Promise<SitePage[]>;
+
   getCourses(options?: { locale?: string }): Promise<Course[]>;
 
   /**
@@ -62,6 +75,17 @@ export interface Forma {
 
 const POST_COLUMNS =
   "id, type, title, slug, excerpt, body, cover_image_url, published_at, language, event_start, event_end, location, registration_type, registration_url, capacity";
+
+const PAGE_COLUMNS = "id, title, path, description, blocks, locale, updated_at";
+
+function toPage(row: Record<string, unknown>): SitePage {
+  const blocks = Array.isArray(row.blocks)
+    ? (row.blocks as PageBlock[]).filter(
+        (b) => b && typeof b.id === "string" && typeof b.type === "string"
+      ).map((b) => ({ ...b, content: b.content ?? {} }))
+    : [];
+  return { ...(row as unknown as SitePage), blocks };
+}
 
 export function createForma(config: FormaConfig): Forma {
   const { siteId } = config;
@@ -150,6 +174,30 @@ export function createForma(config: FormaConfig): Forma {
         .eq("carousel_key", key)
         .order("position", { ascending: true });
       return (data ?? []) as unknown as CarouselSlide[];
+    },
+
+    async getPage(path, options = {}) {
+      const clean = path.trim().toLowerCase().replace(/^\/+|\/+$/g, "");
+      if (!clean) return null;
+      let query = supabase
+        .from("site_pages")
+        .select(PAGE_COLUMNS)
+        .eq("site_id", siteId)
+        .eq("path", clean);
+      if (options.locale) query = query.or(`locale.eq.${options.locale},locale.is.null`);
+      const { data } = await query.maybeSingle();
+      return data ? toPage(data) : null;
+    },
+
+    async getPages(options = {}) {
+      let query = supabase
+        .from("site_pages")
+        .select(PAGE_COLUMNS)
+        .eq("site_id", siteId)
+        .order("position", { ascending: true });
+      if (options.locale) query = query.or(`locale.eq.${options.locale},locale.is.null`);
+      const { data } = await query;
+      return (data ?? []).map(toPage);
     },
 
     async getCourses(options = {}) {

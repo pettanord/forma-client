@@ -6,7 +6,7 @@
 // The backend flags sections missing from the manifest as orphaned rather
 // than deleting them, so a failed or partial sync can never destroy content.
 
-import type { SectionDefinition } from "./types.js";
+import type { BlockDefinition, SectionDefinition } from "./types.js";
 
 /** Identity with types: makes forma.sections.mjs autocomplete and typecheck. */
 export function defineSections(sections: SectionDefinition[]): SectionDefinition[] {
@@ -25,12 +25,18 @@ export interface SyncOptions {
    * the other's sections alone. Unset = the site's main frontend.
    */
   scope?: string;
+  /**
+   * The kinds of block editors may build pages from. Omit to leave Forma's
+   * stored block types untouched (a frontend without a page route).
+   */
+  blocks?: BlockDefinition[];
 }
 
-/** A manifest file may export this instead of a bare array, to set a scope. */
+/** A manifest file may export this instead of a bare array, to set a scope or declare blocks. */
 export interface SectionManifest {
   scope?: string;
   sections: SectionDefinition[];
+  blocks?: BlockDefinition[];
 }
 
 /** Identity with types for a scoped manifest (`export default defineManifest({...})`). */
@@ -42,6 +48,8 @@ export interface SyncResult {
   synced: number;
   orphaned: number;
   sections: string[];
+  /** Present when the manifest declared blocks. */
+  blocks?: string[];
 }
 
 export async function syncSections(options: SyncOptions): Promise<SyncResult> {
@@ -56,6 +64,7 @@ export async function syncSections(options: SyncOptions): Promise<SyncResult> {
       site_id: options.siteId,
       sections: options.sections,
       ...(options.scope ? { scope: options.scope } : {}),
+      ...(options.blocks ? { blocks: options.blocks } : {}),
     }),
   });
   const json = (await response.json().catch(() => null)) as

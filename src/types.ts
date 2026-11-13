@@ -58,6 +58,40 @@ export interface SectionDefinition {
 }
 
 /**
+ * A KIND of block editors can put on a page they build in Forma ("Text",
+ * "Image and text", "FAQ"). Declared in the manifest's `blocks`; the site
+ * renders each kind with its own component. Same field vocabulary as
+ * sections.
+ */
+export interface BlockDefinition {
+  /** lowercase-with-dashes — stored on every block of this kind. */
+  key: string;
+  label: string;
+  /** Shown in Forma's "Add a block" picker. */
+  description?: string;
+  fields: SectionField[];
+}
+
+/** One block on a page: its kind, a stable id, and what the editor wrote. */
+export interface PageBlock {
+  id: string;
+  type: string;
+  content: SectionContent;
+}
+
+/** A page an editor built in Forma (published only — RLS). */
+export interface SitePage {
+  id: string;
+  title: string;
+  /** Without a leading slash: "om-oss/historia". */
+  path: string;
+  description: string | null;
+  blocks: PageBlock[];
+  locale: string | null;
+  updated_at: string | null;
+}
+
+/**
  * A section's published content: { fieldKey: value }. text/url/image fields
  * are strings; richtext fields are Tiptap JSON. Empty fields are simply
  * absent — always fall back per field.

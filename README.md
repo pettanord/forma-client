@@ -159,6 +159,53 @@ of its copy — a bilingual site declares one section per locale, and Forma
 turns the tags into language tabs). Both optional: without them the
 section lists flat, like before the fields existed.
 
+## 3b. Pages editors build from blocks
+
+Sections are fixed slots. Blocks let an editor make NEW pages in Forma
+(Pages → New page) and fill them with blocks of the kinds your site knows
+how to draw. Declare the kinds in the manifest; the design stays in your
+components.
+
+```js
+// forma.sections.mjs
+import { defineManifest } from "@forma/client";
+
+export default defineManifest({
+  sections: [/* … */],
+  blocks: [
+    { key: "text", label: "Text", fields: [
+      { key: "heading", label: "Heading", type: "text" },
+      { key: "body", label: "Text", type: "richtext" },
+    ] },
+    { key: "image-text", label: "Image and text", fields: [
+      { key: "heading", label: "Heading", type: "text" },
+      { key: "body", label: "Text", type: "richtext" },
+      { key: "image", label: "Image", type: "image" },
+      { key: "side", label: "Image on", type: "select",
+        options: [{ value: "left", label: "Left" }, { value: "right", label: "Right" }] },
+    ] },
+  ],
+});
+```
+
+Render them from one catch-all route that only answers addresses no other
+route owns:
+
+```tsx
+// app/[...slug]/page.tsx
+const page = await forma.getPage(slug.join("/"));
+if (!page) notFound();
+return page.blocks.map((b) => {
+  const Block = BLOCKS[b.type];          // your own components
+  return Block ? <Block key={b.id} content={b.content} /> : null;  // unknown kind → skip
+});
+```
+
+Omitting `blocks` from the manifest leaves Forma's stored block types as
+they are; a kind you stop declaring is flagged in Forma, never deleted, and
+the pages that use it keep their content. Saving a page revalidates
+`/{path}` (`kind: "page"`).
+
 ## 4. Receiving revalidation
 
 When an editor saves in Forma, Forma POSTs to the site so the change shows
