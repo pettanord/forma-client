@@ -11,6 +11,7 @@ export type {
   BlockDefinition,
   PageBlock,
   SitePage,
+  MenuPage,
   ZoneDefinition,
   SectionDefinition,
   SectionField,

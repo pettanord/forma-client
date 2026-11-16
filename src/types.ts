@@ -100,6 +100,13 @@ export interface PageBlock {
 }
 
 /** A page an editor built in Forma (published only — RLS). */
+/** A built page in the site's menu: the label to show and its address. */
+export interface MenuPage {
+  label: string;
+  /** Without a leading slash: "om-oss/historia". */
+  path: string;
+}
+
 export interface SitePage {
   id: string;
   title: string;

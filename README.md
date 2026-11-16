@@ -218,6 +218,15 @@ const extra = await forma.getZone("home-after-events");   // [] until an editor 
 The sync never touches what editors put in a zone; a zone you stop
 declaring is flagged in Forma and keeps its blocks.
 
+**The menu**: editors tick "Show in the site's menu" on a built page.
+Append those after your own menu items (fetch it in the layout — the menu
+is on every page, and Forma revalidates the whole site when it changes):
+
+```tsx
+const extra = await forma.getMenuPages({ locale });   // [{ label, path }]
+{extra.map((p) => <a key={p.path} href={`/${p.path}`}>{p.label}</a>)}
+```
+
 Omitting `blocks` from the manifest leaves Forma's stored block types as
 they are; a kind you stop declaring is flagged in Forma, never deleted, and
 the pages that use it keep their content. Saving a page revalidates

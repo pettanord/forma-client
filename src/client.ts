@@ -16,6 +16,7 @@ import type {
   Course,
   PageBlock,
   SitePage,
+  MenuPage,
   Post,
   SectionContent,
   SiteTheme,
@@ -62,6 +63,12 @@ export interface Forma {
   getPage(path: string, options?: { locale?: string }): Promise<SitePage | null>;
   /** Every published built page (for a sitemap or navigation). */
   getPages(options?: { locale?: string }): Promise<SitePage[]>;
+  /**
+   * The built pages an editor put in the site's menu (Pages → the page →
+   * Menu), in their order: append them after your own menu items. `path`
+   * has no leading slash; a draft never appears (RLS).
+   */
+  getMenuPages(options?: { locale?: string }): Promise<MenuPage[]>;
   /**
    * The blocks an editor put in a zone on one of your own pages, in order;
    * [] when the zone is empty or unknown. Render with the same components
@@ -204,6 +211,23 @@ export function createForma(config: FormaConfig): Forma {
       if (options.locale) query = query.or(`locale.eq.${options.locale},locale.is.null`);
       const { data } = await query;
       return (data ?? []).map(toPage);
+    },
+
+    async getMenuPages(options = {}) {
+      let query = supabase
+        .from("site_pages")
+        .select("title, path, menu_label, in_menu")
+        .eq("site_id", siteId)
+        .eq("in_menu", true)
+        .order("position", { ascending: true });
+      if (options.locale) query = query.or(`locale.eq.${options.locale},locale.is.null`);
+      const { data, error } = await query;
+      // A database without the menu columns yet reads as "no menu pages".
+      if (error) return [];
+      return (data ?? []).map((r) => ({
+        label: String((r as { menu_label?: string | null }).menu_label || r.title),
+        path: String(r.path),
+      }));
     },
 
     async getZone(key) {
