@@ -3,6 +3,7 @@ export { defineSections, defineManifest, syncSections, type SectionManifest, typ
 export { sText,
   sSelect, sImage, sRich, sParagraphs } from "./sections.js";
 export { videoEmbedSrc, type FormaVideo } from "./video.js";
+export { blockFrame, type BlockFrame, type BlockStyle, type BlockSpace } from "./blocks.js";
 export type {
   CarouselSlide,
   Course,

@@ -227,6 +227,40 @@ const extra = await forma.getMenuPages({ locale });   // [{ label, path }]
 {extra.map((p) => <a key={p.path} href={`/${p.path}`}>{p.label}</a>)}
 ```
 
+**Appearance** — background, width, spacing per block. Add
+`appearance: true` to a kind in the manifest and Forma's page builder offers
+an Appearance panel on those blocks: no background / a colour / an image
+(darkened by a slider), whether the background reaches the whole window or
+sits around the content, content width (narrow / normal / wide), and space
+above and below (none / small / normal / large). It is stored on the block
+as `style`; `blockFrame(block)` turns it into what you draw — your design
+still decides the actual sizes:
+
+```tsx
+import { blockFrame } from "@forma/client";
+
+function Frame({ block, children }) {
+  const f = blockFrame(block);       // { className, backgroundStyle, extent, tone, … }
+  return (
+    <div className={f.className} style={f.extent === "full" ? f.backgroundStyle : undefined}>
+      <div className="container">
+        <div className="forma-block-panel" style={f.extent === "content" ? f.backgroundStyle : undefined}>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+```
+
+Put the frame OUTSIDE your page container so a full-width background really
+reaches the edges, and let the spacing classes (`forma-block--top-large` …)
+replace any gap between blocks — otherwise two coloured bands get a white
+stripe between them. `tone` ("light" / "dark") says which text colour to
+use on the background; override your text/background variables on
+`.forma-block--tone-light`. A kind without `appearance` never gets the panel,
+and a block's `style` is simply absent until an editor chooses something.
+
 Omitting `blocks` from the manifest leaves Forma's stored block types as
 they are; a kind you stop declaring is flagged in Forma, never deleted, and
 the pages that use it keep their content. Saving a page revalidates

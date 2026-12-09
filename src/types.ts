@@ -70,6 +70,12 @@ export interface BlockDefinition {
   /** Shown in Forma's "Add a block" picker. */
   description?: string;
   fields: SectionField[];
+  /**
+   * Your site draws per-block appearance for this kind (background colour or
+   * darkened image, full width, content width, spacing — see blockFrame).
+   * Forma then offers the Appearance panel on these blocks.
+   */
+  appearance?: boolean;
 }
 
 /**
@@ -97,6 +103,8 @@ export interface PageBlock {
   id: string;
   type: string;
   content: SectionContent;
+  /** How the editor placed it (Appearance in Forma); absent = your normal look. Draw it with blockFrame(). */
+  style?: import("./blocks.js").BlockStyle;
 }
 
 /** A page an editor built in Forma (published only — RLS). */
